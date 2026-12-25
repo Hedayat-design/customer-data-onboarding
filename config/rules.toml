@@ -4,6 +4,7 @@
 # A customer missing one of these is quarantined with the reason, and a suggestion where there is one.
 fields = ["name", "street", "zip"]
 one_of = ["phone", "email"]
+full_phone = false       # true also holds customers whose phone has no area code
 
 [matching]
 # Name similarity runs from 0 to 1. See onboard/match.py for how each rule uses these.

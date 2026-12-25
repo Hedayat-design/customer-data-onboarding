@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer list check</title>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--ink:#1d2326;--soft:#5c676c;--line:#dcdfdd;--go:#1b6b4a;--hold:#9a4b00;--gobg:#e5f1eb;--holdbg:#f9ecdc;--accent:#1f5673}
+@media (prefers-color-scheme:dark){:root{--bg:#15191b;--card:#1e2427;--ink:#e6eaeb;--soft:#9daab0;--line:#343d41;--go:#7fd0ab;--hold:#f0b36d;--gobg:#1d3a2e;--holdbg:#412d16;--accent:#8fc6e4}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:32px 20px 120px}
+h1{font-size:26px;line-height:1.25;margin:0 0 6px;text-wrap:balance}h2{font-size:18px;margin:0 0 4px}h3{font-size:15px;margin:0}
+p{margin:4px 0 12px;max-width:70ch}.soft{color:var(--soft)}
+nav{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:24px 0 20px}
+nav button{border:0;background:none;color:var(--soft);font:inherit;padding:8px 12px;border-bottom:3px solid transparent;cursor:pointer}
+nav button[aria-selected=true]{color:var(--ink);font-weight:600;border-color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.scroll table{min-width:560px}table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px 6px 0;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+th{text-align:left;color:var(--soft);font-weight:600;white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px;margin:0 0 14px}
+.bar{display:flex;height:34px;border-radius:4px;overflow:hidden;margin:18px 0 8px;font-weight:600;font-size:14px}
+.bar div{display:flex;align-items:center;padding:0 10px;white-space:nowrap;overflow:hidden}.ready{background:var(--gobg);color:var(--go)}.held{background:var(--holdbg);color:var(--hold)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px;align-items:center}
+input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:7px 9px}
+.btn{font:inherit;font-weight:600;border:1px solid var(--accent);color:var(--accent);background:none;border-radius:4px;padding:6px 14px;cursor:pointer}
+.btn[aria-pressed=true]{background:var(--accent);color:var(--card)}.btn:disabled{opacity:.45;cursor:default}
+.split{border-top:2px solid var(--ink)}.old{text-decoration:line-through;color:var(--soft)}
+footer{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);padding:10px 20px}
+footer div{max-width:1040px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+</style>
+<main id="main"></main>
+<footer id="foot" hidden><div><span id="tally"></span><label>Your name <input id="who" autocomplete="name" size="16"></label>
+<button class="btn" id="saveM">Save matches.csv</button><button class="btn" id="saveF">Save fixes.csv</button>
+<span class="soft">Put both in the decisions folder and run again.</span></div></footer>
+<script>
+const D = /*DATA*/null, S = D.summary, N = n => n.toLocaleString("en-IN");
+const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) k.startsWith("on") ? e.addEventListener(k.slice(2), v) : k in e && k !== "list" ? e[k] = v : e.setAttribute(k, v);
+  e.append(...kids.flat().filter(x => x != null)); return e; };
+const table = (heads, rows) => el("div", {className: "scroll"}, el("table", {}, el("thead", {}, el("tr", {}, heads.map(h => el("th", {className: h[0] === "#" ? "n" : ""}, h.replace("#", ""))))),
+  el("tbody", {}, rows.map(r => r instanceof Node ? r : el("tr", {}, r.map((c, i) => el("td", {className: heads[i][0] === "#" ? "n" : ""}, c ?? "")))))));
+const records = (rows, cls) => { const seen = new Map();   // identical rows from one list share a line
+  for (const r of rows) { const k = JSON.stringify([r.source, r.name, r.street, r.zip, r.phone]); seen.has(k) ? seen.get(k).n++ : seen.set(k, {r, n: 0}); }
+  return [...seen.values()].map(({r, n}, i) => el("tr", {className: i === 0 && cls ? cls : ""}, [r.key + (n ? ` and ${n} more` : ""), r.name, r.street, r.zip, r.phone].map((c, j) => el("td", {style: j > 2 ? "white-space:nowrap" : ""}, c || "–")))); };
+const HEAD = ["Row", "Name", "Address", "Zip", "Phone"];
+const key = "decisions " + D.digest; let picks = {m: {}, f: {}};
+try { picks = JSON.parse(localStorage.getItem(key)) || picks; } catch {}
+const keep = () => { try { localStorage.setItem(key, JSON.stringify(picks)); } catch {} tally(); };
+
+function paged(items, draw, match) {
+  const box = el("div"), more = el("button", {className: "btn", onclick: () => { limit += 30; paint(); }}), find = el("input", {type: "search", placeholder: "Search", "aria-label": "Search", oninput: () => { limit = 30; paint(); }}), n = el("span", {className: "soft"});
+  let limit = 30, extra = () => true;
+  const paint = () => { const q = find.value.toLowerCase(), hit = items.filter(x => extra(x) && (!q || JSON.stringify(x).toLowerCase().includes(q)));
+    box.replaceChildren(...hit.slice(0, limit).map(draw)); more.hidden = hit.length <= limit; more.textContent = `Show more (${N(hit.length - limit)} left)`; n.textContent = `${N(hit.length)} shown`; };
+  const tools = el("div", {className: "tools"}, find);
+  if (match) { const sel = el("select", {"aria-label": "Filter", onchange: () => { extra = x => !sel.value || match.of(x).includes(sel.value); limit = 30; paint(); }}, el("option", {value: ""}, match.all), match.options.map(o => el("option", {value: o}, o))); tools.append(sel); }
+  tools.append(n); paint(); return el("div", {}, tools, box, more);
+}
+
+const views = {
+  "Overview": () => {
+    const ready = S.rows_ready, held = S.rows_held, bad = S.unusable;
+    return [
+      el("h2", {}, "Where every row went"),
+      el("div", {className: "bar", role: "img", "aria-label": `${ready} rows ready, ${held + bad} held back`}, el("div", {className: "ready", style: `flex:${ready}`}, `${N(ready)} rows ready`), el("div", {className: "held", style: `flex:${held + bad}`}, `${N(held + bad)} held back`)),
+      table(["", "#Rows", "#Customers"], [
+        ["New customers, and existing ones updated or unchanged", N(ready), N(S.create + S.update + S.unchanged)],
+        ["Held until a person answers or fixes something", N(held), N(S.held)],
+        ["Unusable rows: no readable name or street address", N(bad), "–"],
+        [el("strong", {}, "Total read"), el("strong", {}, N(S.rows)), el("strong", {}, N(S.customers))]]),
+      el("h2", {style: "margin-top:28px"}, "What is holding customers back"), el("p", {className: "soft"}, "A customer can have more than one reason."),
+      table(["Reason", "#Customers"], D.reasons.map(([r, n]) => [r, N(n)])),
+      S.phones_without_area_code ? el("div", {className: "card", style: "margin-top:24px"}, el("h3", {}, "Phone numbers have no area code"), el("p", {style: "margin-bottom:0"}, `${N(S.phones_without_area_code)} of the ${N(S.phones)} phone numbers ready to load are seven digits, because the lists dropped the area code. Chicago has several, so none was filled in. To hold these customers too, set full_phone = true in config/rules.toml.`)) : null];
+  },
+  [`Possible duplicates (${D.questions.length})`]: () => [el("p", {}, "Each pair might be one customer listed twice. Neither side loads until someone decides."),
+    paged(D.questions, q => { const id = q.a + "|" + q.b, b = v => el("button", {className: "btn", "aria-pressed": String(picks.m[id] === v), onclick: e => { picks.m[id] === v ? delete picks.m[id] : picks.m[id] = v; keep(); [...e.target.parentNode.children].forEach(x => x.setAttribute("aria-pressed", String(x.textContent.toLowerCase() === picks.m[id]))); }}, v === "same" ? "Same" : "Different");
+      return el("div", {className: "card"}, el("h3", {}, q.rule[0].toUpperCase() + q.rule.slice(1)), el("p", {className: "soft"}, q.evidence), table(HEAD, [...records(q.left), ...records(q.right, "split")]), el("div", {className: "tools", style: "margin:12px 0 0"}, b("same"), b("different"))); },
+      {all: "All reasons", options: [...new Set(D.questions.map(q => q.rule))], of: q => [q.rule]})],
+  [`Missing details (${D.fixes.length + D.unusable.length})`]: () => [el("p", {}, "Type a value to fix it. A suggested zip comes from the nearest known addresses on both sides, on the same street."),
+    paged(D.fixes, c => el("div", {className: "card"}, el("h3", {}, c.name), c.also ? el("p", {className: "soft"}, "Also a possible duplicate.") : null, table(HEAD, records(c.rows)),
+      c.problems.map(p => { const f = p.reason.startsWith("zip") ? "zip" : /phone/.test(p.reason) ? "phone" : null, id = c.rows[0].key + "|" + f;
+        return el("div", {className: "tools", style: "margin:12px 0 0"}, el("span", {}, p.reason + (p.detail ? `: ${p.detail}` : "")), f ? el("input", {value: picks.f[id] || "", placeholder: f, "aria-label": `${f} for ${c.name}`, size: 14, oninput: e => { e.target.value.trim() ? picks.f[id] = e.target.value.trim() : delete picks.f[id]; keep(); }}) : null,
+          p.suggestion ? el("button", {className: "btn", onclick: e => { const i = e.target.parentNode.querySelector("input"); i.value = p.suggestion; picks.f[id] = p.suggestion; keep(); }}, `Use ${p.suggestion}`) : null); })),
+      {all: "All reasons", options: [...new Set(D.fixes.flatMap(c => c.problems.map(p => p.reason)))], of: c => c.problems.map(p => p.reason)}),
+    el("h2", {style: "margin-top:28px"}, "Unusable rows"), table(["Row", "Name", "Address as given", "Why"], D.unusable.map(u => [u.key, u.name, u.address, u.why]))],
+  [`Merged (${N(D.merges.length)})`]: () => [el("p", {}, "Customers ready to load that were built from more than one row, with the rule that joined them."),
+    paged(D.merges, c => el("div", {className: "card"}, el("h3", {}, c.name), el("p", {className: "soft"}, c.rules.map(([r, n]) => `${r} (${n})`).join("; ")), table(HEAD, records(c.rows)),
+      c.conflicts.length ? el("div", {style: "margin-top:12px"}, table(["Lists disagreed on", "Kept", "Set aside", "Because"], c.conflicts.map(x => [x.field.replace("_", " "), x.kept, x.others.join("; "), x.why]))) : null))],
+  [`CRM changes (${N(S.create + S.update)})`]: () => [
+    D.kept_edits.length ? el("div", {className: "card"}, el("h3", {}, "Edits in the CRM that will be left alone"), table(["Customer", "Field", "CRM has", "Lists say"], D.kept_edits.map(k => [k.name, k.field, k.crm || "(cleared)", k.file]))) : null,
+    D.updates.length ? [el("h2", {}, `${N(S.update)} updated`), paged(D.updates, c => el("div", {className: "card"}, el("h3", {}, c.name), table(["Field", "Now", "After"], Object.entries(c.changes).map(([f, [a, b]]) => [f, a ? el("span", {className: "old"}, a) : "–", b]))))] : null,
+    el("h2", {}, `${N(S.create)} new`), paged(D.creates, c => el("div", {className: "card"}, el("h3", {}, c.name), table(["Address", "Zip", "Phone", "Email", "#From rows"], [[c.street, c.zip, c.phone || "–", c.email || "–", c.rows]])))],
+  "Cleaning": () => [el("p", {}, `${N(S.changed_cells)} values were changed or moved, not counting stray spaces. Every one is in changes.csv.`),
+    D.rules.map(r => el("div", {className: "card"}, el("h3", {}, `${r.rule[0].toUpperCase() + r.rule.slice(1)}${r.field ? ": " + r.field.replace("_", " ") : ""}`), el("p", {className: "soft"}, `${N(r.count)} values`), table(["Row", "Before", "After"], r.examples.map(e => [e.row, e.before || "(empty)", e.after || "(empty)"]))))]
+};
+const page = el("div"), tabs = el("nav", {role: "tablist"}, Object.keys(views).map(v => el("button", {role: "tab", onclick: () => show(v)}, v)));
+function show(v) { [...tabs.children].forEach(t => t.setAttribute("aria-selected", String(t.textContent === v))); page.replaceChildren(...views[v]().flat(3).filter(Boolean)); document.getElementById("foot").hidden = !/^(Possible|Missing)/.test(v); }
+function tally() { const m = Object.keys(picks.m).length, f = Object.keys(picks.f).length; document.getElementById("tally").textContent = `${m} decided, ${f} fixed`;
+  const ok = document.getElementById("who").value.trim(); document.getElementById("saveM").disabled = !(m && ok); document.getElementById("saveF").disabled = !(f && ok); }
+const cell = v => /[",\n]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v;
+function save(name, picked, line) { const who = document.getElementById("who").value.trim(), old = D.existing[name].trimEnd();
+  const a = el("a", {href: URL.createObjectURL(new Blob([old + "\n" + Object.entries(picked).map(([k, v]) => line(...k.split("|"), v, who).map(cell).join(",")).join("\n") + "\n"], {type: "text/csv"})), download: name}); a.click(); }
+document.getElementById("who").oninput = tally;
+document.getElementById("saveM").onclick = () => save("matches.csv", picks.m, (a, b, v, who) => [a, b, v, who, ""]);
+document.getElementById("saveF").onclick = () => save("fixes.csv", picks.f, (r, f, v, who) => [r, f, v, who, ""]);
+document.getElementById("main").append(el("h1", {}, `${N(S.create + S.update)} customers can go into the CRM. ${N(S.held)} are waiting on a person.`),
+  el("p", {className: "soft"}, `${N(S.rows)} rows from the lists turned out to be ${N(S.customers)} customers. Nothing in this plan has been loaded: a person approves it first (plan ${D.digest.slice(0, 12)}).`), tabs, page);
+tally(); show("Overview");
+</script>
+</html>

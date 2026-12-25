@@ -1,0 +1,53 @@
+row_a,row_b,key_says,matcher_did,reading,why
+CPS portal:1062,DFSS 2011:1518,different,merged,key is wrong,Same or overlapping name at the same place, under two ids in the key
+CPS portal:1161,CPS portal:218,different,merged,key is wrong,Same or overlapping name at the same place, under two ids in the key
+CPS portal:1161,DFSS 2012:2129,different,merged,key is wrong,Same or overlapping name at the same place, under two ids in the key
+CPS portal:171,CPS portal:438,different,merged,key is wrong,Same or overlapping name at the same place, under two ids in the key
+CPS portal:178,ECE Chicago:2573,different,merged,key is wrong,Same or overlapping name at the same place, under two ids in the key
+CPS portal:438,DFSS 2011:1392,different,merged,key is wrong,Same or overlapping name at the same place, under two ids in the key
+CPS portal:724,DFSS 2011:1561,different,merged,key is wrong,Same or overlapping name at the same place, under two ids in the key
+CPS portal:831,ECE Chicago:2653,different,merged,key is wrong,Same or overlapping name at the same place, under two ids in the key (house number typed differently)
+DFSS 2011:1474,DFSS 2012:1968,different,merged,key is wrong,Same or overlapping name at the same place, under two ids in the key
+DFSS 2011:1732,DFSS 2012:2181,different,merged,key is wrong,Same or overlapping name at the same place, under two ids in the key
+ECE Chicago:2627,Purple Binder:3211,different,merged,key is wrong,Same or overlapping name at the same place, under two ids in the key
+CPS portal:1063,DFSS 2011:1518,same,left apart,key is wrong,"Same house number on two different streets, different names and phones"
+CPS portal:1075,ECE Chicago:2619,same,left apart,matcher missed it,"Libby at 5300 and at 5338 S Loomis, phones one digit apart. Should have been a question."
+CPS portal:1105,CPS portal:1106,same,left apart,key is wrong,"Same house number on two different streets, different names and phones"
+CPS portal:1209,DFSS 2011:1518,same,left apart,key is wrong,"Same house number on two different streets, different names and phones"
+CPS portal:1217,CPS portal:775,same,left apart,key is wrong,"Same house number on two different streets, different names and phones"
+CPS portal:1217,DFSS 2011:1513,same,left apart,key is wrong,"Same house number on two different streets, different names and phones"
+CPS portal:1254,CPS portal:645,same,left apart,key is wrong,"Same house number on two different streets, different names and phones"
+CPS portal:1264,Purple Binder:3229,same,left apart,matcher missed it,"Mary Crane at 2905 N Leavitt and 2905 N Clybourn. The shared phone is a head-office number, so it was ignored. Should have been a question."
+CPS portal:218,ECE Chicago:2849,same,left apart,key is loose,"One building, two providers with different names and phones. The key treats an address as a customer."
+CPS portal:218,Purple Binder:3291,same,left apart,key is loose,"One building, two providers with different names and phones. The key treats an address as a customer."
+CPS portal:219,NAEYC:2870,same,left apart,key is loose,"One building, two providers with different names and phones. The key treats an address as a customer."
+CPS portal:281,Purple Binder:3225,same,left apart,key is loose,"One building, two providers with different names and phones. The key treats an address as a customer."
+CPS portal:298,CPS portal:645,same,left apart,key is wrong,"Same house number on two different streets, different names and phones"
+CPS portal:390,CPS portal:775,same,left apart,key is wrong,"Same house number on two different streets, different names and phones"
+CPS portal:390,DFSS 2011:1513,same,left apart,key is wrong,"Same house number on two different streets, different names and phones"
+CPS portal:520,NAEYC:2870,same,left apart,key is loose,"One building, two providers with different names and phones. The key treats an address as a customer."
+CPS portal:551,CPS portal:553,same,left apart,key is wrong,"Same house number on two different streets, different names and phones"
+CPS portal:553,DFSS 2011:1520,same,left apart,key is wrong,"Same house number on two different streets, different names and phones"
+CPS portal:553,ECE Chicago:2561,same,left apart,key is wrong,"Same house number on two different streets, different names and phones"
+CPS portal:645,DFSS 2011:1658,same,left apart,key is wrong,"Same house number on two different streets, different names and phones"
+CPS portal:685,ECE Chicago:2586,same,left apart,key is wrong,"Same house number on two different streets, different names and phones"
+CPS portal:724,DFSS 2011:1431,same,left apart,key is wrong,"Same house number on two different streets, different names and phones"
+CPS portal:775,ECE Chicago:2779,same,left apart,key is wrong,"Same house number on two different streets, different names and phones"
+CPS portal:775,Purple Binder:3266,same,left apart,key is wrong,"Same house number on two different streets, different names and phones"
+DFSS 2011:1474,ECE Chicago:2586,same,left apart,key is wrong,"Same house number on two different streets, different names and phones"
+DFSS 2011:1513,ECE Chicago:2779,same,left apart,key is wrong,"Same house number on two different streets, different names and phones"
+DFSS 2011:1513,Purple Binder:3266,same,left apart,key is wrong,"Same house number on two different streets, different names and phones"
+DFSS 2011:1518,ECE Chicago:2390,same,left apart,key is wrong,"Same house number on two different streets, different names and phones"
+DFSS 2011:1518,Purple Binder:3158,same,left apart,key is wrong,"Same house number on two different streets, different names and phones"
+DFSS 2011:1738,Purple Binder:3023,same,left apart,key is loose,"One building, two providers with different names and phones. The key treats an address as a customer."
+DFSS 2011:1798,NAEYC:2870,same,left apart,key is loose,"One building, two providers with different names and phones. The key treats an address as a customer."
+DFSS 2011:1829,Purple Binder:3229,same,left apart,matcher missed it,"Mary Crane at 2905 N Leavitt and 2905 N Clybourn. The shared phone is a head-office number, so it was ignored. Should have been a question."
+DFSS 2011:1873,NAEYC:2867,same,left apart,key is wrong,"Same house number on two different streets, different names and phones"
+DFSS 2012:2129,ECE Chicago:2849,same,left apart,key is loose,"One building, two providers with different names and phones. The key treats an address as a customer."
+DFSS 2012:2129,Purple Binder:3291,same,left apart,key is loose,"One building, two providers with different names and phones. The key treats an address as a customer."
+ECE Chicago:2640,Purple Binder:3229,same,left apart,matcher missed it,"Mary Crane at 2905 N Leavitt and 2905 N Clybourn. The shared phone is a head-office number, so it was ignored. Should have been a question."
+ECE Chicago:2642,Purple Binder:3229,same,left apart,matcher missed it,"Mary Crane at 2905 N Leavitt and 2905 N Clybourn. The shared phone is a head-office number, so it was ignored. Should have been a question."
+ECE Chicago:2643,Purple Binder:3229,same,left apart,matcher missed it,"Mary Crane at 2905 N Leavitt and 2905 N Clybourn. The shared phone is a head-office number, so it was ignored. Should have been a question."
+NAEYC:2922,Purple Binder:3023,same,left apart,key is loose,"One building, two providers with different names and phones. The key treats an address as a customer."
+Ounce 2011:1371,Purple Binder:3109,same,left apart,unclear,"Same address. One row names only a program, not who runs it."
+Purple Binder:3228,Purple Binder:3229,same,left apart,matcher missed it,"Mary Crane at 2905 N Leavitt and 2905 N Clybourn. The shared phone is a head-office number, so it was ignored. Should have been a question."

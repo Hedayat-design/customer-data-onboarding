@@ -32,6 +32,7 @@ def repair_text(text: str) -> tuple[str, bool]:
         except (UnicodeEncodeError, UnicodeDecodeError):
             break
         fixed = again
+    fixed = re.sub(r"(?<=[a-z])\?s\b", "'s", fixed)      # "Children?s" can only be an apostrophe; "Ni?o" is left alone
     garbled = fixed != text
     fixed = fixed.replace("\u2019", "'").replace("\u2018", "'").replace("\u2020", " ").replace("\xa0", " ").replace("\xac", " ")
     return fixed, garbled
@@ -57,7 +58,7 @@ class Address:
         if not (self.number and self.street):
             return ""
         number = f"{self.number}-{self.number_to}" if self.number_to else self.number
-        street = " ".join(w if re.match(r"\d", w) else w.capitalize() for w in self.street.split())
+        street = " ".join(w if re.match(r"\d", w) else re.sub(r"^Mc(\w)", lambda m: "Mc" + m[1].upper(), w.capitalize()) for w in self.street.split())
         return squash(f"{number} {self.direction} {street} {self.type}")
 
 

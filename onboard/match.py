@@ -170,12 +170,16 @@ class Matcher:
         # A head-office number printed against many addresses says nothing about any one of them.
         phone_same = phone_same and pa not in self.switchboard
         if whole >= r["name_strict"]:
-            if slip and phone_same:
+            # Within one list, two entries one digit apart are more likely two sites than a typo.
+            if slip and phone_same and a.source != b.source:
                 return Answer(SAME, "house number slip: name, street and phone all agree", detail, 2.5)
             if phone_same or slip:
                 return Answer(ASK, "same name, different address: moved, or two sites?", detail, 1)
         elif street and phone_same and part >= r["name_same"]:
             return Answer(ASK, "same name, phone and street, different house number", detail, 1)
+        elif phone_same and part >= r["name_unlike"] and (slip or same_number(x, y)):
+            return Answer(ASK, "same phone and house number, but the street differs" if not street
+                          else "same phone, house number one digit apart, names overlap", detail, 1)
         return Answer(DIFFERENT)
 
 
@@ -240,6 +244,9 @@ def group(records: list[Record], rules: dict, decisions: dict | None = None) -> 
                 answer = answers.get(pair)
                 if answer and answer.verdict == DIFFERENT and answer.rule:
                     return answer.rule
+                one, two = by_key[p], by_key[q]
+                if answer and answer.verdict == ASK and one.source == two.source and not same_number(one.address, two.address):
+                    return "one list shows these as two entries at two addresses"
         return ""
 
     for (a, b), answer in sorted(answers.items(), key=lambda kv: (-kv[1].strength, kv[0])):

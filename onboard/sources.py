@@ -32,6 +32,7 @@ class Record:
     values: dict = field(default_factory=dict)
     address: n.Address = field(default_factory=n.Address)
     issues: list = field(default_factory=list)   # things a person may want to know
+    fixed: set = field(default_factory=set)      # fields a person corrected; these win every disagreement
     fatal: str = ""                              # reason the row cannot be used at all
 
 
@@ -108,6 +109,8 @@ def clean(rec: Record, layout: dict | None, common: dict, rules: dict, changes: 
                 changes.append(Change(rec.key, f, f"under '{column}'", n.squash(values[f]), f"column moved: {layout['name']}"))
 
     def note(f, before, after, rule):
+        if after and n.squash(before) == after:
+            rule = "spaces tidied"
         if before != after:
             changes.append(Change(rec.key, f, before, after, rule))
 
