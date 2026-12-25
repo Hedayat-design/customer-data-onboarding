@@ -60,6 +60,19 @@ def name_words(name: str) -> tuple[str, ...]:
     return tuple(dict.fromkeys(w for w in words if w not in IGNORE and (len(w) > 1 or w.isdigit())))
 
 
+def joined(x: tuple[str, ...], y: tuple[str, ...]) -> tuple[str, ...]:
+    """'De Priest' against 'Depriest': close the gap when the other name has the words as one."""
+    out, i = [], 0
+    while i < len(x):
+        if i + 1 < len(x) and x[i] + x[i + 1] in y:
+            out.append(x[i] + x[i + 1])
+            i += 2
+        else:
+            out.append(x[i])
+            i += 1
+    return tuple(out)
+
+
 def same_street(a: Address, b: Address, typo: float) -> bool:
     if a.direction and b.direction and a.direction != b.direction:
         return False
@@ -120,6 +133,7 @@ class Matcher:
         x, y = self.words[a.key], self.words[b.key]
         if not x or not y:
             return 0.0, 0.0
+        x, y = joined(x, y), joined(y, x)
         wx, wy = sum(self.weight[w] for w in x), sum(self.weight[w] for w in y)
         shared, free = 0.0, list(y)
         for w in x:
@@ -153,13 +167,15 @@ class Matcher:
             return Answer(DIFFERENT, "same address, but name and phone both differ", detail)
 
         slip = street and number_slip(x.number, y.number)
+        # A head-office number printed against many addresses says nothing about any one of them.
+        phone_same = phone_same and pa not in self.switchboard
         if whole >= r["name_strict"]:
             if slip and phone_same:
                 return Answer(SAME, "house number slip: name, street and phone all agree", detail, 2.5)
             if phone_same or slip:
                 return Answer(ASK, "same name, different address: moved, or two sites?", detail, 1)
-        elif slip and phone_same and part >= r["name_same"]:
-            return Answer(ASK, "same phone and street, house number one digit apart", detail, 1)
+        elif street and phone_same and part >= r["name_same"]:
+            return Answer(ASK, "same name, phone and street, different house number", detail, 1)
         return Answer(DIFFERENT)
 
 
