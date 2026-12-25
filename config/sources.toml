@@ -1,0 +1,88 @@
+# How each supplier list maps onto our fields.
+#
+# The nine lists were pasted into one spreadsheet, and in some rows everything after the phone number
+# slid two columns to the right. So "Funded Enrollment" holds the agency, "Purple binder service type"
+# holds the email, and so on. A list can have several layouts; each ROW is tested against them in order.
+# A row that fits no layout is quarantined, never guessed at.
+#
+# [[source.layout]]  field = "Column header"
+# checks             field = a type from onboard/sources.py that every filled value must pass
+# columns not named in the layout must be empty, otherwise the row does not fit
+
+[common]
+source_id = "Id"
+name = "Site name"
+address = "Address"
+zip = "Zip"
+phone = "Phone"
+
+[source."CPS_Early_Childhood_Portal_scrape.csv"]
+label = "CPS portal"
+rank = 3
+[[source."CPS_Early_Childhood_Portal_scrape.csv".layout]]
+name = "as labelled"
+fields = { program = "Program Name", hours = "Length of Day" }
+
+[source."IDHS_child_care_provider_list.csv"]
+label = "IDHS providers"
+rank = 4
+[[source."IDHS_child_care_provider_list.csv".layout]]
+name = "as labelled"
+fields = { fax = "Fax", idhs_id = "IDHS Provider ID" }
+checks = { fax = "phone10", idhs_id = "idhs" }
+
+[source."chapin_ounce_providers_2011_071112.csv"]
+label = "Ounce 2011"
+rank = 7
+[[source."chapin_ounce_providers_2011_071112.csv".layout]]
+name = "as labelled"
+fields = { operator = "Agency", areas_served = "Neighborhood", enrollment = "Funded Enrollment", hours = "Program Option", ehs_places = "Number per Site EHS", hs_places = "Number per Site HS" }
+
+[source."chapin_dfss_providers_2011_070212.csv"]
+label = "DFSS 2011"
+rank = 8
+[[source."chapin_dfss_providers_2011_070212.csv".layout]]
+name = "shifted two columns right"
+fields = { operator = "Funded Enrollment", neighborhood = "Program Option", contact = "Eearly Head Start Fund", head_start = "CC fund", early_head_start = "Progmod", child_care = "Website", program = "Executive Director" }
+checks = { operator = "text", neighborhood = "text", contact = "text", head_start = "yesno", early_head_start = "yesno", child_care = "yesno", program = "text" }
+
+[source."DFSS_AgencySiteLies_2012.csv"]
+label = "DFSS 2012"
+rank = 2
+[[source."DFSS_AgencySiteLies_2012.csv".layout]]
+name = "shifted two columns right"
+fields = { operator = "Funded Enrollment", website = "Center Director", executive_director = "ECE Available Programs", contact = "NAEYC Valid Until" }
+checks = { operator = "text", website = "url", executive_director = "text", contact = "text" }
+[[source."DFSS_AgencySiteLies_2012.csv".layout]]
+name = "as labelled"
+fields = { operator = "Agency", website = "Website", executive_director = "Executive Director", contact = "Center Director" }
+checks = { operator = "text", website = "url", executive_director = "text", contact = "text" }
+
+[source."ECE Chicago Find a School scrape.csv"]
+label = "ECE Chicago"
+rank = 5
+[[source."ECE Chicago Find a School scrape.csv".layout]]
+name = "as labelled"
+fields = { neighborhood = "Neighborhood", program = "ECE Available Programs" }
+
+[source."NAEYC_accreditation.csv"]
+label = "NAEYC"
+rank = 1
+[[source."NAEYC_accreditation.csv".layout]]
+name = "shifted two columns right"
+fields = { website = "Center Director", accredited_until = "Email Address", naeyc_id = "Ounce of Prevention Description", email = "Purple binder service type" }
+checks = { accredited_until = "date", naeyc_id = "int", email = "email" }
+
+[source."Ounce of Prevention - Site Locations.csv"]
+label = "Ounce sites"
+rank = 6
+[[source."Ounce of Prevention - Site Locations.csv".layout]]
+name = "as labelled"
+fields = { description = "Ounce of Prevention Description" }
+
+[source."purple_binder_early_childhood.csv"]
+label = "Purple Binder"
+rank = 4
+[[source."purple_binder_early_childhood.csv".layout]]
+name = "one column right of its header"
+fields = { program = "Column2" }

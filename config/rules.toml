@@ -1,0 +1,17 @@
+# What the CRM insists on, and how sure the matcher must be.
+
+[required]
+# A customer missing one of these is quarantined with the reason, and a suggestion where there is one.
+fields = ["name", "street", "zip"]
+one_of = ["phone", "email"]
+
+[matching]
+# Name similarity runs from 0 to 1. See onboard/match.py for how each rule uses these.
+name_same = 0.75        # at the same address: treat as the same name
+name_unlike = 0.30      # at the same address: treat as different names
+name_strict = 0.85      # at a different address: names must agree both ways
+street_typo = 0.90      # spelling similarity for two street names to count as one
+
+[zip]
+low = 60001             # Illinois
+high = 62999

@@ -1,0 +1,19 @@
+[project]
+name = "onboard"
+version = "0.1.0"
+description = "Cleans, checks and de-duplicates a messy customer list, then loads it into a CRM behind an approval"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["onboard"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
